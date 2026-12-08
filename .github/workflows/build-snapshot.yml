@@ -1,0 +1,31 @@
+name: Build Ascot static snapshot
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out crawler
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Crawl the published site
+        run: python scrape_site.py --url https://ascot-formations.com/ --output ascot-site-copy --max-pages 500
+      - name: Package the snapshot
+        run: zip -qr ascot-site-copy.zip ascot-site-copy
+      - name: Upload downloadable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ascot-site-copy
+          path: ascot-site-copy.zip
+          if-no-files-found: error
+          retention-days: 30
